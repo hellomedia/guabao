@@ -51,17 +51,6 @@ services:
       - "127.0.0.1:5434:5432"
     volumes:
       - "db-data-18:/var/lib/postgresql" # PostgreSQL 18 image: mount the parent folder, data goes in 18/docker (docker-library/postgres#1259)
-   
-  pgadmin:
-    image: dpage/pgadmin4
-    environment:
-      PGADMIN_DEFAULT_EMAIL: "hellomedia@hellomedia.com"
-      PGADMIN_DEFAULT_PASSWORD: "000000"
-    ports:
-      - '127.0.0.1:5052:80'
-    volumes:
-      - 'db-pgadmin:/var/lib/pgadmin'
-
 
   # Claude code in container with no ssh access
   # ===========================================
@@ -113,7 +102,6 @@ services:
 # which is key to having per-project memory in claude
 volumes:
   db-data-18:
-  db-pgadmin:
   claude-config:
   #shared_certs:  # not neeeded since we use http internally between nginx and caddy
 
