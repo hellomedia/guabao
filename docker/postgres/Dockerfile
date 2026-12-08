@@ -1,4 +1,4 @@
-FROM postgres:17
+FROM postgres:18
 
 RUN bash -c 'echo -e "C.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8" > /etc/locale.gen' && \
     locale-gen

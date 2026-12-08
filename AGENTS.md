@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Guabao: a food and travel site (trips, meals, food, photos and 360° panoramas, stories), with an
-admin called the controlroom. Symfony 8.1, PHP 8.5, PostgreSQL 17. UI in English (no prefix) and
+admin called the controlroom. Symfony 8.1, PHP 8.5, PostgreSQL 18 in local Docker
+(production is upgraded separately: no 18-only SQL until then). UI in English (no prefix) and
 French (`/fr`).
 
 ## Stack and layout

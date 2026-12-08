@@ -25,6 +25,15 @@ RUN curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/deb
  && rm -rf /var/lib/apt/lists/*
 RUN echo 'date.timezone=Europe/Brussels' >> /etc/php/8.5/cli/conf.d/99-guabao.ini \
  && echo 'memory_limit=1024M' >> /etc/php/8.5/cli/conf.d/99-guabao.ini
+# PostgreSQL 18 client (psql, pg_dump, pg_restore), same major version as the database container:
+# pg_dump refuses a server newer than itself, and Bookworm only ships 15.
+# Setup per https://wiki.postgresql.org/wiki/Apt
+RUN install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSLo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && rm -rf /var/lib/apt/lists/*
 # tools for the egress firewall below
 RUN apt-get update \
  && apt-get install -y --no-install-recommends iptables ipset dnsutils jq iproute2 sudo \

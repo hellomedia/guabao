@@ -50,7 +50,7 @@ services:
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
-      - "db-data:/var/lib/postgresql/data"
+      - "db-data-18:/var/lib/postgresql" # PostgreSQL 18 image: mount the parent folder, data goes in 18/docker (docker-library/postgres#1259)
    
   pgadmin:
     image: dpage/pgadmin4
@@ -112,7 +112,7 @@ services:
 # important to add claude-config here, so the volume name is scoped to the project (guabao_claude-config)
 # which is key to having per-project memory in claude
 volumes:
-  db-data:
+  db-data-18:
   db-pgadmin:
   claude-config:
   #shared_certs:  # not neeeded since we use http internally between nginx and caddy
