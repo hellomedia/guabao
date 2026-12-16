@@ -60,9 +60,12 @@ Follow https://symfony.com/doc/current/best_practices.html. The points that matt
 - The dev `MAILER_DSN` can be a real Postmark account: anything that may send emails outside the test
   environment (a local server, a console command, `/_check/messenger/email`) should run with
   `MAILER_DSN=null://null`.
-- `bin/deploy.sh` (prod, or `TRACK=staging`) runs `composer install`, `importmap:install`,
-  `asset-map:compile` and `cache:warmup`, and `symfony/requirements-checker` runs from composer's
-  scripts: don't remove "unused" tooling without asking. Tests are not part of the deploy.
+- `bin/deploy.sh` is the shared Deploy pack's script, identical in every project (reference and
+  README: `/home/node/shared/packs/Deploy`): never edit it here, project settings go in
+  `bin/deploy.conf`. Live only, guabao has no staging track. It runs `composer install`,
+  `importmap:install`, `asset-map:compile` and `cache:warmup`, and `symfony/requirements-checker`
+  runs from composer's scripts: don't remove "unused" tooling without asking. Tests are not part
+  of the deploy.
 
 ## Checks before committing
 
