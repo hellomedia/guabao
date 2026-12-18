@@ -102,6 +102,7 @@
             "*": "dist"
         },
         "sort-packages": true,
+        "platform-check": true,
         "allow-plugins": {
             "symfony/flex": true,
             "symfony/runtime": true,
