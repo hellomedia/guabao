@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Deploy pack: identical in every project, reference copy in claude-shared/packs/Deploy.
+# Identical in every project, reference copy in shared packs/Deploy.
 # Everything project-specific lives in bin/deploy.conf (see deploy.conf.dist and the README).
 #
 # Deploy to live:
@@ -58,7 +58,7 @@ BRANCH=main
 # Server layout. Empty here because the default uses PROJECT, known only once bin/deploy.conf is
 # read: /data/$PROJECT/www, set right after it
 REMOTE_ROOT=
-# Activation on the server: activate-release (Deploy pack), one copy shared by every project
+# Activation on the server: activate-release shared by every project
 ACTIVATE_SCRIPT=/usr/local/sbin/activate-release.sh
 # What activate-release does, written into the release (.activate-release.conf, see
 # release_settings below). JAIL empty = PROJECT, set after reading bin/deploy.conf
@@ -283,7 +283,7 @@ release_settings () {
         *) echo "Could not read the build's PHP version"; exit 1 ;;
     esac
     {
-        echo "# Written by bin/deploy.sh (Deploy pack), read by activate-release on the server"
+        echo "# Written by bin/deploy.sh, read by activate-release on the server"
         echo "TRACK=$TRACK"
         echo "APP_ENV=$BUILD_APP_ENV"
         echo "PHP_VERSION=$build_php"
