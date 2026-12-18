@@ -81,6 +81,10 @@ services:
       - "./:/data/www"                       # your code (Claude reads, edits, commits here)
       - "claude-config:/home/node/.claude"   # persists your Claude login. Named volume, /home/node is **inside** container, not on host
       - "../claude-shared:/home/node/shared" # folder shared by all projects; entrypoint links ~/.claude/CLAUDE.md to its CLAUDE.md
+      # host-executed script mounted read-only over itself: Nicolas runs it
+      # outside this container with his own privileges, so it must not be
+      # modifiable from inside (same reasoning as the main app's compose file)
+      - "./bin/deploy.sh:/data/www/bin/deploy.sh:ro"
 
 
 ###> doctrine/doctrine-bundle ###
