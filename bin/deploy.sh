@@ -109,6 +109,29 @@ build () {
     build_run "APP_ENV=$BUILD_APP_ENV bin/console asset-map:compile"
 }
 
+# Default lint, run on the build after build () and dump-autoload: the release's own env (prod or
+# staging), its dependencies (with or without dev) and its final autoloader, so a template using a
+# dev-only Twig function or a class missing from the classmap fails here, before the final sync
+# and the activation. Folders that don't exist are skipped. A project with other paths (or a second
+# kernel) defines its own lint () in bin/deploy.conf.
+# The server only lints what depends on it: the container with its env vars (activate-release).
+# https://symfony.com/doc/current/templates.html#linting-twig-templates
+# https://symfony.com/doc/current/translation.html#translation-linting
+lint () {
+    build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:container"
+    yaml_paths=config
+    if [ -d translations ]; then
+        yaml_paths="$yaml_paths translations"
+    fi
+    build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:yaml $yaml_paths --parse-tags"
+    if [ -d templates ]; then
+        build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:twig templates"
+    fi
+    if [ -d translations ]; then
+        build_run "APP_ENV=$BUILD_APP_ENV bin/console lint:translations"
+    fi
+}
+
 if [ ! -f "$CONF" ]; then
     echo "Missing $CONF: copy deploy.conf.dist from the Deploy pack and fill it in"
     exit 1
@@ -351,6 +374,7 @@ wait
     rsync_local
     build
     dump_autoload
+    lint
     check_data_fixtures
     wait
     rsync_local --delete
