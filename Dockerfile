@@ -157,6 +157,9 @@ RUN npm install -g yarn
 
 RUN chown -R www-data:www-data /data/www
 
+# "composer" runs the composer.phar of the repo (one single version, also used by bin/deploy.sh)
+RUN ln -s /data/www/composer.phar /usr/local/bin/composer
+
 WORKDIR /data/www
 
 EXPOSE 9000
