@@ -1759,24 +1759,6 @@ parameters:
 			path: src/Service/Media/ImageCacheWarmer.php
 
 		-
-			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Service/Sentry.php
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
-			count: 1
-			path: src/Service/Sentry.php
-
-		-
-			message: '#^Instanceof between Sentry\\ExceptionDataBag and Sentry\\ExceptionDataBag will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: src/Service/Sentry.php
-
-		-
 			message: '#^Call to an undefined method App\\Repository\\Stats\\AnonymousVisitorRepository\:\:findOneByVisitorId\(\)\.$#'
 			identifier: method.notFound
 			count: 1
