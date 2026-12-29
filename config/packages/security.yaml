@@ -33,6 +33,9 @@ security:
             host: '%env(HOST_CONTROLROOM)%'
             pattern: ^/
             provider: app_user_provider
+            # refuses locked and closed accounts at login, and on every request: a session already open ends too
+            user_checker: Pack\Security\UserChecker
+            user_checker_on_refresh: true
             form_login:
                 login_path: controlroom_login
                 check_path: controlroom_login_check
