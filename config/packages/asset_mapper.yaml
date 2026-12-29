@@ -2,3 +2,10 @@ asset_mapper:
     # The paths to make available to the asset mapper.
     paths:
         - assets/
+    # asset-map:compile writes manifest.json, importmap.json and entrypoint.*.json here instead of public/assets:
+    # only PHP reads them. bin/deploy.sh ships var/ (except var/cache).
+    metadata_dir: '%kernel.project_dir%/var/assets'
+    # importmap:update skips versions published less than 7 days ago (in seconds): time for a compromised
+    # npm release to be noticed and removed. importmap:require is not covered: it installs the latest version,
+    # however recent
+    minimum_release_age: 604800
