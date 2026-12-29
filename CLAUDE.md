@@ -7,8 +7,9 @@ Preferences shared by all of Nicolas's projects are in `~/.claude/CLAUDE.md`, a 
 
 - PHP 8.5 with pdo_pgsql, gd and imagick is available: run `bin/console`, phpstan, php-cs-fixer and
   `php bin/phpunit` directly. There is no docker CLI and no sudo.
-- Packagist is blocked by the container firewall: ask the user to run `composer require/update`
-  (they can type `! composer ...` in the prompt), then review the recipe changes.
+- Composer works here since 2026-12-29 (`php composer.phar ...`; there is no `composer` command), importmap commands too.
+  Agree on `require`/`update` with the user first, then review the recipe changes. The firewall blocks every domain not listed
+  in `docker/claude/init-firewall.sh`; `asset-map:compile` still runs on the host (it needs api.iconify.design).
 - Never experiment on the dev database (`guabao`): the user works with its data. Prefer
   `php bin/phpunit` (its own `guabao_test` database) to check pages; for anything else, use a
   throwaway copy (`CREATE DATABASE <name> TEMPLATE guabao`) and drop it afterwards.
