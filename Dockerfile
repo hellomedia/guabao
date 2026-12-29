@@ -4,6 +4,10 @@ RUN apt-get update && \
     apt-get install -y software-properties-common && \
     LC_ALL=C.UTF-8 add-apt-repository -y -u ppa:ondrej/php
 
+ENV DEBIAN_FRONTEND=noninteractive
+
+# update and install in the same RUN: a cached "apt-get update" layer lists package versions that are gone (404)
+# https://docs.docker.com/build/building/best-practices/#apt-get
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates
@@ -15,8 +19,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         npm
 
 # IMAGEMAGICK
-
-ENV DEBIAN_FRONTEND=noninteractive
 
 ARG IM_VERSION=7.1.1-39
 ARG LIB_HEIF_VERSION=1.19.2
@@ -105,7 +107,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu74 \
         postgresql-client
 
-RUN apt-get update && apt-get install iputils-ping
+RUN apt-get update && apt-get install -y iputils-ping
 
 # unloaded extensions:
 # php8.1-xdebug
@@ -116,7 +118,7 @@ RUN curl -sL https://deb.nodesource.com/setup_22.x | bash -
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && \
     rm -Rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install zip unzip
+RUN apt-get update && apt-get install -y zip unzip
 
 # uncomment and build image (docker compose build php) to enable xdebug extension 
 # RUN echo xdebug.remote_enable=1 >> /etc/php/8.5/fpm/conf.d/20-xdebug.ini && \
