@@ -129,6 +129,11 @@
             font-size: 13px;
         }
 
+        .check__info {
+            margin: 0 0 20px;
+            font-size: 14px;
+        }
+
         .check__meta {
             margin: 0;
             color: var(--text-light);
@@ -148,6 +153,10 @@
         <h1 class="check__status {% block status_class %}{% endblock %}">{% block status %}OK{% endblock %}</h1>
         <p class="check__name">{% block summary %}{{ check }} check passed{% endblock %}</p>
         {% block details %}{% endblock %}
+        {# InfoCheckInterface: also on the failing page #}
+        {% for info in infos|default([]) %}
+            <p class="check__info">{{ info }}</p>
+        {% endfor %}
         <p class="check__meta">
             {{ app.request.host }}<br>
             {{ 'now'|date('d/m/Y H:i:s') }}

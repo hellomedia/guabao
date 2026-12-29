@@ -13,7 +13,7 @@ differs per project lives in the project's `config/packages/pack_status.yaml` an
 | URL | What | Uptime monitor |
 |---|---|---|
 | `/_check/php` | php.ini values, extensions, realpath cache room, HEIC decoding | yes |
-| `/_check/opcache` | enabled, settings, not full, hit rate (after 10 minutes), preload | yes |
+| `/_check/opcache` | enabled, settings, not full, hit rate (after 10 minutes; always shown on the page), preload | yes |
 | `/_check/database` | connection (blocking), connection slots < 80%, PostGIS, writes to every doctrine queue | yes |
 | `/_check/messenger/consumer` | a test message is handled by a worker within 10 s | yes |
 | `/_check/crons` | every job of `cron_jobs` succeeded at its last run, recently enough (see "Cron jobs") | yes, with `cron_jobs` |
@@ -163,7 +163,9 @@ final class PdfRendererCheck implements CheckInterface
 ```
 
 Checks run in tag priority order (`#[AsTaggedItem(priority: 100)]` runs first). One the rest of
-its group depends on implements `BlockingCheckInterface`: when it fails, the group stops there.
+its group depends on implements `BlockingCheckInterface`: when it fails, the group stops there. One with a
+measure worth reading even when all is well implements `InfoCheckInterface`: its texts show on the page, 200 or 500
+(public: nothing to hide in there).
 A check never throws: it catches and returns its issue (one that throws anyway shows as "... crashed").
 The page is public: return a plain string when there is nothing to hide, otherwise
 `new Issue('invoices cannot be rendered', $exception)`, whose exception only goes to the logs and Sentry.

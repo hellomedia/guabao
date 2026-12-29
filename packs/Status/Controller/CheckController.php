@@ -4,6 +4,7 @@ namespace Pack\Status\Controller;
 
 use Pack\Status\Check\BlockingCheckInterface;
 use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\InfoCheckInterface;
 use Pack\Status\Check\Issue;
 use Pack\Status\Exception\CheckFailedException;
 use ReflectionClass;
@@ -47,6 +48,7 @@ class CheckController extends AbstractController
     {
         $ran = 0;
         $issues = [];
+        $infos = [];
 
         foreach ($this->checks as $check) {
             if ($check::getGroup() !== $group) {
@@ -57,6 +59,10 @@ class CheckController extends AbstractController
 
             try {
                 $checkIssues = $check->run();
+
+                if ($check instanceof InfoCheckInterface) {
+                    $infos = [...$infos, ...$check->getInfos()];
+                }
             } catch (Throwable $e) { // a check should catch its own errors: at least name it, and run the others
                 $checkIssues = [new Issue((new ReflectionClass($check))->getShortName() . ' crashed', $e)];
             }
@@ -82,9 +88,9 @@ class CheckController extends AbstractController
                 });
             }
 
-            throw new CheckFailedException($group, $issues);
+            throw new CheckFailedException($group, $issues, $infos);
         }
 
-        return $this->render('@PackStatus/ok.html.twig', ['check' => ucfirst($group)]);
+        return $this->render('@PackStatus/ok.html.twig', ['check' => ucfirst($group), 'infos' => $infos]);
     }
 }

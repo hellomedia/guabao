@@ -13,10 +13,12 @@ class CheckFailedException extends RuntimeException
 {
     /**
      * @param non-empty-list<Issue> $issues
+     * @param list<string>          $infos  InfoCheckInterface
      */
     public function __construct(
         public readonly string $group,
         public readonly array $issues,
+        public readonly array $infos = [],
     ) {
         $messages = array_map(static fn (Issue $issue): string => $issue->getFullMessage(), $issues);
         $causes = array_filter(array_map(static fn (Issue $issue) => $issue->cause, $issues));

@@ -44,9 +44,11 @@ final class CheckFailedListener
         if ($exception instanceof CheckFailedException) {
             $check = $exception->group;
             $issues = $exception->issues;
+            $infos = $exception->infos;
         } elseif ($this->isUnexpected($exception) && str_starts_with($event->getRequest()->getPathInfo(), self::PATH_PREFIX)) {
             $check = substr($event->getRequest()->getPathInfo(), \strlen(self::PATH_PREFIX));
             $issues = [new Issue($exception instanceof ConnectionException ? 'cannot connect to the database' : 'unexpected error')];
+            $infos = [];
         } else {
             return;
         }
@@ -58,6 +60,7 @@ final class CheckFailedListener
             (new Environment($loader))->render('@PackStatus/failing.html.twig', [
                 'check' => ucfirst($check),
                 'issues' => $issues,
+                'infos' => $infos,
                 'app' => ['request' => $event->getRequest()], // the only global the layout uses
             ]),
             Response::HTTP_INTERNAL_SERVER_ERROR,

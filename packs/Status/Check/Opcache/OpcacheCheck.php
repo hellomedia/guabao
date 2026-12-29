@@ -2,7 +2,7 @@
 
 namespace Pack\Status\Check\Opcache;
 
-use Pack\Status\Check\CheckInterface;
+use Pack\Status\Check\InfoCheckInterface;
 use Pack\Status\Check\IniValue;
 use Pack\Status\Check\Issue;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * https://symfony.com/doc/current/performance.html
  */
-final class OpcacheCheck implements CheckInterface
+final class OpcacheCheck implements InfoCheckInterface
 {
     /** the hit rate restarts from 0 with php-fpm, so at every deploy: not checked while the cache fills up */
     private const HIT_RATE_DELAY_SECONDS = 600;
@@ -64,11 +64,9 @@ final class OpcacheCheck implements CheckInterface
             $issues[] = 'cache full';
         }
 
-        $statistics = $status['opcache_statistics'];
-        $hitRate = $statistics['opcache_hit_rate'];
-        $startedAt = max($statistics['start_time'], $statistics['last_restart_time']); // php-fpm start, or cache reset
+        $hitRate = $status['opcache_statistics']['opcache_hit_rate'];
 
-        if ($hitRate < $this->minHitRate && time() - $startedAt >= self::HIT_RATE_DELAY_SECONDS) {
+        if ($hitRate < $this->minHitRate && !$this->isFillingUp($status['opcache_statistics'])) {
             $issues[] = \sprintf('hit rate %.1f (expected at least %d)', $hitRate, $this->minHitRate);
         }
 
@@ -81,5 +79,34 @@ final class OpcacheCheck implements CheckInterface
         }
 
         return $issues;
+    }
+
+    /**
+     * The hit rate, always: the only way to read php-fpm's from the command line (curl)
+     */
+    public function getInfos(): array
+    {
+        $status = \function_exists('opcache_get_status') ? opcache_get_status(false) : false;
+
+        if ($status === false || !$status['opcache_enabled']) {
+            return [];
+        }
+
+        return [\sprintf(
+            'Current hit rate: %.1f%% (minimum %d%%%s)',
+            $status['opcache_statistics']['opcache_hit_rate'],
+            $this->minHitRate,
+            $this->isFillingUp($status['opcache_statistics']) ? ', not checked in the first 10 minutes' : '',
+        )];
+    }
+
+    /**
+     * @param array<string, int|float> $statistics
+     */
+    private function isFillingUp(array $statistics): bool
+    {
+        $startedAt = max($statistics['start_time'], $statistics['last_restart_time']); // php-fpm start, or cache reset
+
+        return time() - $startedAt < self::HIT_RATE_DELAY_SECONDS;
     }
 }
