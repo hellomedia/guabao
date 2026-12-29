@@ -9,14 +9,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * OPcache enabled, configured as expected (pack_status.opcache_ini), not full,
- * hitting its cache, preloading what the project expects
+ * hitting its cache (pack_status.opcache_min_hit_rate), preloading what the project expects
  * (pack_status.opcache_preload)
  *
  * https://symfony.com/doc/current/performance.html
  */
 final class OpcacheCheck implements CheckInterface
 {
-    private const MIN_HIT_RATE = 95;
+    /** the hit rate restarts from 0 with php-fpm, so at every deploy: not checked while the cache fills up */
+    private const HIT_RATE_DELAY_SECONDS = 600;
 
     /**
      * @param array<string, string|int|float|bool> $expectedIni
@@ -27,6 +28,8 @@ final class OpcacheCheck implements CheckInterface
     public function __construct(
         #[Autowire(param: 'pack_status.opcache_ini')]
         private array $expectedIni,
+        #[Autowire(param: 'pack_status.opcache_min_hit_rate')]
+        private int $minHitRate,
         #[Autowire(param: 'pack_status.opcache_preload')]
         private string $preload,
         #[Autowire(param: 'kernel.project_dir')]
@@ -61,10 +64,12 @@ final class OpcacheCheck implements CheckInterface
             $issues[] = 'cache full';
         }
 
-        $hitRate = $status['opcache_statistics']['opcache_hit_rate'];
+        $statistics = $status['opcache_statistics'];
+        $hitRate = $statistics['opcache_hit_rate'];
+        $startedAt = max($statistics['start_time'], $statistics['last_restart_time']); // php-fpm start, or cache reset
 
-        if ($hitRate < self::MIN_HIT_RATE) {
-            $issues[] = \sprintf('hit rate %.1f (expected > %d)', $hitRate, self::MIN_HIT_RATE);
+        if ($hitRate < $this->minHitRate && time() - $startedAt >= self::HIT_RATE_DELAY_SECONDS) {
+            $issues[] = \sprintf('hit rate %.1f (expected at least %d)', $hitRate, $this->minHitRate);
         }
 
         // php-fpm loads the preload script through the current-release symlink, not the release dir we run from

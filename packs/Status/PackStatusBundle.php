@@ -52,6 +52,12 @@ final class PackStatusBundle extends AbstractBundle
                     ->normalizeKeys(false)
                     ->scalarPrototype()->end()
                 ->end()
+                ->integerNode('opcache_min_hit_rate')
+                    ->info('/_check/opcache: lowest hit rate accepted, in percent (not checked in the first 10 minutes after a restart); lower it for a site with few visitors, 0 to never check it')
+                    ->defaultValue(95)
+                    ->min(0)
+                    ->max(100)
+                ->end()
                 ->scalarNode('opcache_preload')
                     ->info("/_check/opcache: preload script relative to the project dir ('/config/preload.php'), '' for none")
                     ->defaultValue('')
@@ -98,7 +104,7 @@ final class PackStatusBundle extends AbstractBundle
 
         // the checks read these (#[Autowire(param: 'status.…')])
         $parameters = $container->parameters();
-        foreach (['php_ini', 'php_extensions', 'heic', 'opcache_ini', 'opcache_preload'] as $key) {
+        foreach (['php_ini', 'php_extensions', 'heic', 'opcache_ini', 'opcache_min_hit_rate', 'opcache_preload'] as $key) {
             $parameters->set("pack_status.{$key}", $config[$key]);
         }
 

@@ -13,7 +13,7 @@ differs per project lives in the project's `config/packages/pack_status.yaml` an
 | URL | What | Uptime monitor |
 |---|---|---|
 | `/_check/php` | php.ini values, extensions, realpath cache room, HEIC decoding | yes |
-| `/_check/opcache` | enabled, settings, not full, hit rate > 95, preload | yes |
+| `/_check/opcache` | enabled, settings, not full, hit rate (after 10 minutes), preload | yes |
 | `/_check/database` | connection (blocking), connection slots < 80%, PostGIS, writes to every doctrine queue | yes |
 | `/_check/messenger/consumer` | a test message is handled by a worker within 10 s | yes |
 | `/_check/crons` | every job of `cron_jobs` succeeded at its last run, recently enough (see "Cron jobs") | yes, with `cron_jobs` |
@@ -88,6 +88,7 @@ two bundles with the same config key override each other silently. Route names (
        php_extensions: [ctype, intl, pdo_pgsql]   # names as `php -m` prints them
        heic: false                                # default
        opcache_ini: { opcache.memory_consumption: 256, opcache.validate_timestamps: false }
+       opcache_min_hit_rate: 95                   # default; lower for a site with few visitors, 0 to never check it
        opcache_preload: ''                        # default; or '/config/preload.php'
        cron_jobs: { 'app:stats:refresh': 26 }     # optional: the jobs of cron/crontab, see "Cron jobs"
        # required with messenger:

@@ -16,6 +16,7 @@ pack_status:
         opcache.memory_consumption: 2048
         opcache.max_accelerated_files: 150000
         opcache.validate_timestamps: false # never look for changed files: php-fpm is reloaded on deploy
+    opcache_min_hit_rate: 80 # few visitors: slow to climb after each deploy (default: 95)
     # No queue worker yet (see messenger.yaml): messages are handled during the request, so
     # /_check/messenger/consumer always passes. Set the real transport here once there is one.
     messenger_transport: sync

@@ -3,6 +3,9 @@
 Newest first. One line per change to the pack: date, project it was made in, what changed, and
 whether the other projects need to do something when they update (new parameter, migration...).
 
+- 2026-12-29 (guabao) `/_check/opcache`: the lowest hit rate accepted is configurable (`opcache_min_hit_rate`, default 95 as
+  before), and not checked in the first 10 minutes after php-fpm starts or the cache is reset: it failed at each deploy.
+  Nothing to do; lower it on a site with few visitors.
 - 2026-12-29 (guabao) The manual checks (`/_check/sentry`, `/_check/oom`, `/_check/messenger/email` and `error`) need
   `ROLE_MANUAL_CHECKS`: anyone could send emails and use Sentry quota with them. SecurityBundle becomes required. **To
   adopt**: give the role to your user (or through `role_hierarchy`), otherwise these pages refuse you. The monitored
