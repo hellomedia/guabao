@@ -8,7 +8,6 @@ use App\Entity\Story;
 use App\Entity\Trip;
 use Pack\Media\Entity\Interface\UploadedAssetEntityInterface;
 use Pack\Media\Helper\UploadHelper;
-use Symfony\Bundle\FrameworkBundle\Routing\Router;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -46,10 +45,10 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
 
     public function getAbsoluteUrl(mixed $item, array $parameters = []): string
     {
-        return $this->getPath($item, $parameters, Router::ABSOLUTE_URL);
+        return $this->getPath($item, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
-    public function getPath(mixed $item, array $parameters = [], ?int $referenceType = Router::ABSOLUTE_PATH): string
+    public function getPath(mixed $item, array $parameters = [], ?int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): string
     {
         if ($item instanceof Trip) {
             return $this->_getTripPath($item, $parameters, $referenceType);
