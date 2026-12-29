@@ -7,7 +7,6 @@ use App\Entity\Ingredient;
 use Controlroom\Form\Type\IngredientQuickEditType;
 use Doctrine\ORM\EntityManager;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
-use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,8 +46,8 @@ class IngredientBulkEditController extends BaseController
      *
      * Route must not conflict with easyadmin /ingredient/{id}/edit
      */
-    #[AdminRoute('/ingredient/{id}/quick-edit', name: 'ingredient_quick_edit', options: ['methods' => ['POST']])]
-    public function quickEdit(Request $request, #[MapEntity(id: 'id')] Ingredient $ingredient, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
+    #[AdminRoute('/ingredient/{id:ingredient}/quick-edit', name: 'ingredient_quick_edit', options: ['methods' => ['POST']])]
+    public function quickEdit(Request $request, Ingredient $ingredient, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
     {
         // form names must match with batch edit forms
         $form = $formFactory->createNamed(

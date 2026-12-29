@@ -15,7 +15,6 @@ use Doctrine\ORM\EntityManager;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Pack\Media\Helper\ExifExtractor;
 use Pack\Media\Helper\UploadHelper;
-use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -36,8 +35,8 @@ class MediaController extends BaseController
      *
      * Route must not conflict with easyadmin /media/{id}/edit
      */
-    #[AdminRoute('/media/{id}/quick-edit', name: 'media_quick_edit', options: ['methods' => ['POST']])]
-    public function quickEdit(Request $request, #[MapEntity(id: 'id')] Media $media, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
+    #[AdminRoute('/media/{id:media}/quick-edit', name: 'media_quick_edit', options: ['methods' => ['POST']])]
+    public function quickEdit(Request $request, Media $media, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
     {
         // form names must match with batch edit forms
         $form = $formFactory->createNamed(
@@ -70,8 +69,8 @@ class MediaController extends BaseController
         ]);
     }
 
-    #[AdminRoute('/media/{id}/food-quick-edit', name: 'media_food_quick_edit', options: ['methods' => ['POST']])]
-    public function foodQuickEdit(Request $request, #[MapEntity(id: 'id')] Media $media, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
+    #[AdminRoute('/media/{id:media}/food-quick-edit', name: 'media_food_quick_edit', options: ['methods' => ['POST']])]
+    public function foodQuickEdit(Request $request, Media $media, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
     {
         // form names must match with batch edit forms
         $form = $formFactory->createNamed(

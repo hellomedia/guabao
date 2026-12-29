@@ -7,7 +7,6 @@ use App\Entity\Trip;
 use Controlroom\Form\Type\TripQuickEditType;
 use Doctrine\ORM\EntityManager;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
-use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,8 +20,8 @@ class TripController extends BaseController
     /**
      * Route must not conflict with easyadmin /trip/{id}/edit
      */
-    #[AdminRoute('/trip/{id}/quick-edit', name: 'trip_quick_edit', options: ['methods' => ['POST']])]
-    public function quickEdit(Request $request, #[MapEntity(id: 'id')] Trip $trip, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
+    #[AdminRoute('/trip/{id:trip}/quick-edit', name: 'trip_quick_edit', options: ['methods' => ['POST']])]
+    public function quickEdit(Request $request, Trip $trip, EntityManager $entityManager, FormFactoryInterface $formFactory): Response
     {
         // form names must match between batch edit forms and ajax edit form
         $form = $formFactory->createNamed(
