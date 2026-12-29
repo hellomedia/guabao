@@ -2,7 +2,7 @@
 # Egress allowlist firewall for the claude-code container.
 #
 # Default-deny on outbound traffic: only the domains listed below, DNS,
-# localhost and the docker compose network (php/nginx) are reachable.
+# localhost and the docker compose network (pgsql/php/nginx) are reachable.
 # This is the structural defense against data exfiltration if the agent is
 # ever manipulated by malicious content (prompt injection) — no network
 # path out means secrets can't leave, whatever the agent is tricked into.
@@ -14,6 +14,8 @@
 # if an allowed service rotates IPs mid-session and requests start failing,
 # refresh with:   sudo /usr/local/bin/init-firewall.sh
 #
+# Same file in every project, except PROJECT_DOMAINS: see the shared recipe claude-firewall.md.
+#
 # To allow a new domain: add it below, then `docker compose build claude-code`
 # (the script is baked into the image; the repo copy is only the source).
 # Bare domains cover their www. twin automatically (and vice versa) —
@@ -21,35 +23,57 @@
 # Add domains deliberately — every entry is a potential exfiltration path.
 set -euo pipefail
 
-ALLOWED_DOMAINS=(
+# Common to all projects: change it in the shared recipe too
+COMMON_DOMAINS=(
     # Claude Code itself: API, login, telemetry
     api.anthropic.com
     claude.ai
     console.anthropic.com
     statsig.com
     sentry.io
-    # package registries (composer; npm for Claude Code updates)
+    # GitHub, in case its address ranges (below) could not be fetched: the ranges themselves, for a
+    # re-run of this script, and the Symfony Flex recipes
+    api.github.com
+    raw.githubusercontent.com
+    # composer: package zips (api.github.com redirects there), not in GitHub's published ranges
+    codeload.github.com
+    # package registries (yarn + composer)
     registry.npmjs.org
+    registry.yarnpkg.com
     repo.packagist.org
     packagist.org
+    # AssetMapper's importmap:require: version lookup, then file download
+    data.jsdelivr.com
+    cdn.jsdelivr.net
     # official docs the agent consults while working
     symfony.com
     docs.claude.com
     postgresql.org
     wiki.postgresql.org
     doctrine-project.org
-    # Guabao
-    guabao.be
+)
+
+# Listed above, but their CDN changes address all the time: the addresses allowed at startup are also
+# written to /etc/hosts, so that later lookups can't return a blocked one.
+PINNED_DOMAINS=(
+    repo.packagist.org
+    packagist.org
+)
+
+# This project only
+PROJECT_DOMAINS=(
+    guabao.me
 )
 
 # --- Gather IPs first (needs network, so before any DROP rule) -------------
 
 # GitHub publishes its address ranges; allow git/api/web wholesale
 # (composer dist downloads, gh api). https://api.github.com/meta
-GH_RANGES=$(curl -fsS --connect-timeout 10 https://api.github.com/meta || true)
+# Retried: without the ranges, most of GitHub stays blocked until the next start.
+GH_RANGES=$(curl -fsS --connect-timeout 10 --retry 5 --retry-all-errors --retry-max-time 60 https://api.github.com/meta || true)
 
 RESOLVED=""
-for domain in "${ALLOWED_DOMAINS[@]}"; do
+for domain in "${COMMON_DOMAINS[@]}" "${PROJECT_DOMAINS[@]}"; do
     # each entry covers its www./bare twin automatically — sites answer
     # on both names and their DNS may differ. Only two-label entries get
     # a www. twin (api.anthropic.com stays exactly api.anthropic.com).
@@ -69,6 +93,17 @@ for domain in "${ALLOWED_DOMAINS[@]}"; do
         echo "init-firewall: WARNING — could not resolve $domain (nor its www twin)" >&2
     fi
     RESOLVED="$RESOLVED $ips"
+done
+
+# Pin PINNED_DOMAINS. dig ignores /etc/hosts, so a re-run refreshes them. No sed -i: docker
+# bind-mounts this file, it can be rewritten but not replaced.
+HOSTS=$(grep -v '# init-firewall$' /etc/hosts || true)
+echo "$HOSTS" > /etc/hosts
+for domain in "${PINNED_DOMAINS[@]}"; do
+    for ip in $(dig +short A "$domain" | grep -E '^[0-9.]+$' || true); do
+        RESOLVED="$RESOLVED $ip"
+        echo "$ip $domain # init-firewall" >> /etc/hosts
+    done
 done
 
 # --- Build the allowlist set -----------------------------------------------
@@ -92,7 +127,7 @@ done
 
 # --- Apply the rules -------------------------------------------------------
 
-# The compose network (e.g. 172.18.0.0/16), so php/nginx stay reachable
+# The compose network (e.g. 172.18.0.0/16), so pgsql/php/nginx stay reachable
 IFACE=$(ip route | awk '/default/ {print $5; exit}')
 SUBNET=$(ip -o -f inet addr show "$IFACE" | awk '{print $4}')
 
