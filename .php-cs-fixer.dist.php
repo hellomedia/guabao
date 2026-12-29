@@ -4,6 +4,7 @@ $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
     ->exclude('var')
     ->notPath([
+        '#^packs/Status/#', // shared pack, identical in every project: formatted with the reference copy's style
         'config/bundles.php',
         'config/reference.php',
     ])

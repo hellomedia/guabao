@@ -1,0 +1,25 @@
+# Status pack: what /_check/* expects on the production server (reference: bin/console config:dump-reference pack_status)
+# Setup and endpoints: packs/Status/README.md
+pack_status:
+    php_ini:
+        upload_max_filesize: 50M
+        post_max_size: 100M # >= upload_max_filesize
+        memory_limit: 256M # per php-fpm process, > post_max_size, does not include opcache's memory
+        date.timezone: Europe/Brussels
+        short_open_tag: false
+        # https://symfony.com/doc/current/performance.html#configure-the-php-realpath-cache
+        realpath_cache_size: 4M
+        realpath_cache_ttl: 600
+    php_extensions: [ctype, iconv, imagick, intl, pdo_pgsql]
+    # https://symfony.com/doc/current/performance.html#configure-opcache-for-maximum-performance
+    opcache_ini:
+        opcache.memory_consumption: 2048
+        opcache.max_accelerated_files: 150000
+        opcache.validate_timestamps: false # never look for changed files: php-fpm is reloaded on deploy
+    # No queue worker yet (see messenger.yaml): messages are handled during the request, so
+    # /_check/messenger/consumer always passes. Set the real transport here once there is one.
+    messenger_transport: sync
+    test_email:
+        from: 'postmaster@%email_domain%'
+        to: '%env(DEV_EMAIL)%'
+        template: 'email/test.html.twig'

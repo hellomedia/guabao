@@ -14,7 +14,6 @@ controllers:
         fr: '/fr'
         en: ''
 
-status_controllers:
-    host: '%host_controlroom%' # use parameter instead of env var : https://github.com/symfony/symfony/issues/20682
-    resource: '../packs/Status/Controller/'
-    type: attribute
+# /_check/*: on every host, so the uptime monitor reaches them without logging in on the public one
+status:
+    resource: '../packs/Status/config/routes.php'

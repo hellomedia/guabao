@@ -26,10 +26,10 @@ class PagesTest extends WebTestCase
     ];
 
     /**
-     * - /_check/*: production server health checks (OPcache, php.ini, Sentry, messenger worker and email), meant to fail elsewhere
+     * - some /_check/*: production server health checks (OPcache, php.ini), meant to fail elsewhere, and the messenger worker, slow without one
      * - .../autocomplete: EasyAdmin / UX autocomplete AJAX endpoints, they need query parameters
      */
-    private const string EXCLUDED_PATH_PATTERN = '#^/_check/|/autocomplete$#';
+    private const string EXCLUDED_PATH_PATTERN = '#^/_check/(messenger/consumer|opcache|php)$|/autocomplete$#';
 
     /**
      * One entry per (host, user) to visit as. Users must exist in the fixtures.

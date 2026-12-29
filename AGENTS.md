@@ -16,6 +16,8 @@ French (`/fr`).
   (e.g. `debug:router`, `lint:container`). Each host has its own cache dir: `var/cache/{site,controlroom}/<env>`.
 - The public site has no user accounts: the admin logs in on the controlroom host only.
 - `packs/` holds self-contained modules (Chart, Media, Security, Status) with their own code and templates.
+  `packs/Status` is shared, identical in every project (reference: `/home/node/shared/packs/Status`,
+  sync rules in its README): project settings go in `config/packages/pack_status.yaml`.
 - Uploads go to `%uploads_path%` (`public/uploads`; `var/test/uploads` in test) through
   `Pack\Media\Helper\UploadHelper`. Vich is installed but no entity uses it.
   Never write or delete files under a hardcoded `public/` path: the test suite must not touch the

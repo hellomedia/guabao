@@ -107,6 +107,8 @@ class OpCacheStatus
 
     public function getScriptStatusRows(): string
     {
+        $dirs = [];
+
         foreach ($this->status['scripts'] as $key => $data) {
             $dirs[dirname($key)][basename($key)] = $data;
             $this->_arrayPset($this->d3Scripts, $key, [
@@ -268,7 +270,7 @@ class OpCacheStatus
         return $array;
     }
 
-    private function _formatValue($value): mixed
+    private function _formatValue($value): string
     {
         return number_format($value);
     }

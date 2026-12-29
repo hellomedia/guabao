@@ -71,6 +71,7 @@ final class AnonymousTrackingService
             || str_starts_with($path, '/admin')
             || str_starts_with($path, '/build')
             || str_starts_with($path, '/bundles')
+            || str_starts_with($path, '/_check')
         ) {
             return false;
         }

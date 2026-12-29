@@ -6,7 +6,6 @@ twig:
         src/Twig/Component: 'component'
         packs/Security/templates: 'security'
         packs/Media/templates: 'media'
-        packs/Status/templates: 'status'
         controlroom/templates: 'admin'
 
     # NB: for custom forms in easy admin, to avoid conflict
