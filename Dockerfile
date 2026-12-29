@@ -4,13 +4,11 @@ RUN apt-get update && \
     apt-get install -y software-properties-common && \
     LC_ALL=C.UTF-8 add-apt-repository -y -u ppa:ondrej/php
 
-RUN apt-get update
-
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates
 
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
         git \
         make \
@@ -87,7 +85,7 @@ RUN git clone -b ${IM_VERSION} --depth 1 https://github.com/ImageMagick/ImageMag
     ldconfig /usr/local/lib && \
     rm -rf /ImageMagick
 
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
         php8.5-curl \
         php8.5-fpm \
         php8.5-gd \
@@ -100,14 +98,14 @@ RUN apt-get install -y --no-install-recommends \
         php8.5-zip
 
 # apparently, have to specify current version of libicu (66 for 20.04, 70 for 22.04, 74 for 24.04...)
-RUN apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
         postgresql \
         libfontconfig1 \
         libxrender1 \
         libicu74 \
         postgresql-client
 
-RUN apt-get install iputils-ping
+RUN apt-get update && apt-get install iputils-ping
 
 # unloaded extensions:
 # php8.1-xdebug
@@ -115,7 +113,7 @@ RUN apt-get install iputils-ping
 # ask for node version 22
 RUN curl -sL https://deb.nodesource.com/setup_22.x | bash -
     
-RUN apt-get install -y --no-install-recommends nodejs && \
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs && \
     rm -Rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get install zip unzip
