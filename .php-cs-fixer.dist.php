@@ -5,6 +5,7 @@ $finder = (new PhpCsFixer\Finder())
     ->exclude('var')
     ->notPath([
         '#^packs/Status/#', // shared pack, identical in every project: formatted with the reference copy's style
+        '#^tools/composer-audit/#', // shared script, identical in every project (recipe claude-composer-audit.md)
         'config/bundles.php',
         'config/reference.php',
     ])
