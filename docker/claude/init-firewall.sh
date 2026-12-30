@@ -59,6 +59,8 @@ PINNED_DOMAINS=(
     repo.packagist.org
     packagist.org
     codeload.github.com
+    data.jsdelivr.com
+    cdn.jsdelivr.net
 )
 
 # This project only
